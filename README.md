@@ -128,7 +128,7 @@ Below are the columns of the original dataset. The ~~struck through~~ ones were 
 | ~~Legislative District~~ | Removed | Legislative district code |
 | ~~DOL Vehicle ID~~ | Removed | Registration id at the Department of Licensing |
 | **Vehicle Location** → **Longitude** / **Latitude** | Parsed | The coordinates the DOL geocoded the registration to, split into two numeric columns |
-| **Electric Utility** | Kept | Electricity provider associated with the vehicle |
+| Electric Utility | Kept | Electricity provider associated with the vehicle; cleaned, but not used in the analysis |
 | ~~2020 Census Tract~~ | Removed | Census tract identifier |
 | **Vehicle Age** *(created)* | New | The vehicle's age in years (`2026 - Model Year`) |
 

@@ -196,8 +196,9 @@ def model_year_area(frame: pd.DataFrame) -> go.Figure:
 def registration_map(frame: pd.DataFrame) -> go.Figure:
     """Figure 5: where in Washington the fleet is registered.
 
-    Drawn on Plotly's built-in geography rather than map tiles, so the
-    notebook still runs with no network. One bubble per geocoded point, its
+    Drawn on Plotly's own state outlines rather than map tiles. Plotly
+    fetches those outlines from its CDN, so this is the one figure that needs
+    a network to be drawn or exported. One bubble per geocoded point, its
     area proportional to the registrations sitting on it — which is the
     granularity the DOL publishes, not a choice made here.
 
