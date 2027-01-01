@@ -94,21 +94,13 @@ VEHICLE_LOCATION_PATTERN = (
 WASHINGTON_BOUNDS = {"Longitude": (-125.0, -116.0), "Latitude": (45.0, 49.5)}
 
 
-def drop_incomplete_rows(frame: pd.DataFrame) -> pd.DataFrame:
-    """Drop the ten rows that carry no registration details at all.
-
-    They are missing `County`, `City`, `Postal Code`, `Electric Utility` and
-    `2020 Census Tract` together, so `City` alone is enough to find them.
-    """
-    return frame.dropna(subset=["City"])
-
-
 def keep_washington(frame: pd.DataFrame) -> pd.DataFrame:
     """Keep only the vehicles registered in Washington State.
 
-    649 rows are registered elsewhere. The copy is deliberate: the caller goes
-    on assigning columns to the result, and without it that assignment lands
-    on a slice, whose behaviour depends on the pandas version.
+    659 rows are registered elsewhere, among them the only ten that carry no
+    `County` or `City`. The copy is deliberate: the caller goes on assigning
+    columns to the result, and without it that assignment lands on a slice,
+    whose behaviour depends on the pandas version.
     """
     return frame[frame["State"] == "WA"].copy()
 
@@ -274,7 +266,6 @@ def clean(frame: pd.DataFrame) -> pd.DataFrame:
     `I-cleaning` walks the same sequence a step at a time, because the
     walk is the narrative. `check_export` is what catches the two diverging.
     """
-    frame = drop_incomplete_rows(frame)
     frame = keep_washington(frame)
     frame = blank_unusable_range(frame)
     frame = drop_unused_columns(frame)
