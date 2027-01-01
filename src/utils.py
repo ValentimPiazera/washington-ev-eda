@@ -222,9 +222,9 @@ def models_by_period(
     """Return median range and volume per model, where the two are comparable.
 
     The median rather than the mean, and for the same reason figure 7 uses
-    one: a model that runs across five model years carries a different rating
-    in each, so the average of them describes no version of the car. The Leaf
-    spans 84 to 151 miles inside the 2015-2019 window alone.
+    one: a model that runs across several model years carries a different
+    rating in each, so the average of them describes no version of the car.
+    The Leaf spans 84 to 215 miles inside the 2015-2020 window alone.
 
     The median skips the `NaN`s and the count does not, so the two describe
     the same cars only as far as the DOL researched the model. `Coverage`
@@ -254,10 +254,14 @@ def models_by_period(
 
 def models_by_periods(
     frame: pd.DataFrame,
-    periods: tuple[tuple[int, int], ...] = ((2015, 2019), (2020, 2026)),
+    periods: tuple[tuple[int, int], ...] = ((2015, 2020), (2021, 2026)),
     min_coverage: float = 0.5,
 ) -> pd.DataFrame:
     """Stack several periods into one frame, labelled for faceting.
+
+    The default split falls where the DOL stopped researching battery-electric
+    range. Pooling model year 2020 with the years after it drops most of its
+    battery-electric models below `min_coverage`, although it was researched.
 
     Drawn as one figure with a panel each rather than two figures, so that
     what the later panel is missing is visible against the earlier one

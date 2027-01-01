@@ -102,8 +102,18 @@ def test_each_period_is_labelled_for_its_own_panel():
         ]
     )
     stacked = utils.models_by_periods(frame)
-    assert list(stacked["Period"]) == ["2015–2019", "2020–2026"]
+    assert list(stacked["Period"]) == ["2015–2020", "2021–2026"]
     assert list(stacked["Model"]) == ["NISSAN LEAF", "JEEP WRANGLER"]
+
+
+def test_the_last_researched_year_is_not_pooled_with_the_blank_ones():
+    frame = models(
+        [["TESLA", "MODEL Y", "BEV", 2020, 291.0]]
+        + [["TESLA", "MODEL Y", "BEV", 2023, np.nan]] * 3
+    )
+    stacked = utils.models_by_periods(frame)
+    assert list(stacked["Period"]) == ["2015–2020"]
+    assert list(stacked["Registrations"]) == [1]
 
 
 def fleet(rows):

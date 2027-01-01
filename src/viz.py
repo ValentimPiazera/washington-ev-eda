@@ -333,10 +333,10 @@ def range_vs_volume_scatter(
     Three encodings were taken out. Volume was on the x axis *and* in the
     bubble size, which spent the strongest channel on a variable already
     shown and buried the crowded corner under the big markers. Colour carried
-    model identity across 55 models in an 11-colour palette, so five models
+    model identity across 66 models in an 11-colour palette, so six models
     shared each colour; it now carries vehicle type, which is two colours and
-    means something. And volume runs 4838:1 in the earlier window, so a
-    linear axis pinned 84% of the models into the left tenth of the plot —
+    means something. And volume runs 6515:1 in the earlier window, so a
+    linear axis pinned 88% of the models into the left tenth of the plot —
     hence the log scale.
 
     Only three points per panel are labelled — the busiest model and the two
