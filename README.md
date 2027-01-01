@@ -141,7 +141,6 @@ Below are the columns of the original dataset. The ~~struck through~~ ones were 
 | pandas | Data manipulation and analysis | [pandas.pydata.org](https://pandas.pydata.org/docs/) |
 | NumPy | Numeric operations and type handling | [numpy.org](https://numpy.org/doc/2.4/) |
 | Plotly Express | Interactive visualisations | [plotly.com/python](https://plotly.com/python/) |
-| Matplotlib | Auxiliary visual support | [matplotlib.org](https://matplotlib.org/stable/index.html) |
 
 ---
 
@@ -169,6 +168,6 @@ Each convention in this repository is borrowed from a source that argues for it.
 | *Python for Data Analysis*, 3rd edition | Wes McKinney | pandas idiom: reshaping with `melt`, `groupby` aggregation, missing-data handling |
 
 Library documentation was the reference of record for API behaviour, in preference to secondhand summaries:
-[pandas](https://pandas.pydata.org/docs/), [NumPy](https://numpy.org/doc/2.4/), [matplotlib](https://matplotlib.org/stable/index.html), [plotly](https://plotly.com/python/), [ruff](https://docs.astral.sh/ruff/), [pytest](https://docs.pytest.org/).
+[pandas](https://pandas.pydata.org/docs/), [NumPy](https://numpy.org/doc/2.4/), [plotly](https://plotly.com/python/), [ruff](https://docs.astral.sh/ruff/), [pytest](https://docs.pytest.org/).
 
 Claude Opus 5 (Anthropic) was used as a working assistant throughout: interpreting the data, pressure-testing conclusions, and reviewing code. I verified every finding it surfaced against the dataset before writing it down. The figures quoted in this README and in the notebooks are measured, not asserted.
