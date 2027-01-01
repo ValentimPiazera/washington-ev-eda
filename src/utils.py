@@ -6,26 +6,19 @@ Count columns are named `Registrations`, after what they hold rather than
 after the column they were counted from.
 """
 
-import numpy as np
 import pandas as pd
-
-from src import cleaning
 
 # The textbook 1.5, kept as a named constant so the choice of fence is
 # visible rather than buried in the arithmetic below.
 IQR_MULTIPLIER = 1.5
 
-# What `implausible_range` says about a row it flags.
-BELOW_FLOOR = "below the floor for its type"
-ABOVE_CEILING = "above the ceiling for its type"
-UNBOUNDED_TYPE = "no bounds are defined for this type"
-
 
 def outliers_quartile(frame: pd.DataFrame, column: str) -> pd.DataFrame:
     """Return the rows falling outside the IQR fence of `column`.
 
-    Run on a column that is mostly `NaN` this returns an empty frame rather
-    than an answer — `Electric Range` is 63% missing, so it has to be split by
+    Run on a column that pools two populations this returns an empty frame
+    rather than an answer — the fence drawn across BEVs and PHEVs together is
+    wider than `Electric Range` itself, so the column has to be split by
     vehicle type before the result means anything.
     """
     first_quartile = frame[column].quantile(0.25)
@@ -34,37 +27,6 @@ def outliers_quartile(frame: pd.DataFrame, column: str) -> pd.DataFrame:
     lower_fence = first_quartile - IQR_MULTIPLIER * spread
     upper_fence = third_quartile + IQR_MULTIPLIER * spread
     return frame[(frame[column] < lower_fence) | (frame[column] > upper_fence)]
-
-
-def implausible_range(frame: pd.DataFrame) -> pd.DataFrame:
-    """Return the rows whose `Electric Range` is impossible for their type.
-
-    Audits what `cleaning.blank_unusable_range` was supposed to have settled,
-    against the same `cleaning.PLAUSIBLE_RANGE` bounds, and adds a
-    `Plausibility` column naming the rule each row broke.
-
-    The quartile test cannot do this job. `Electric Range` is bimodal — BEVs
-    around 215 miles against PHEVs around 32 — so a fence drawn across both,
-    on a column that is 63% `NaN`, comfortably swallows a plug-in claiming a
-    single mile. Bounds taken from the domain are what catch it.
-
-    A type with no bounds is reported rather than skipped: `map` turns any
-    category the source adds into `NaN`, and a vehicle this project has never
-    heard of is exactly what a plausibility gate should be loudest about.
-    """
-    known = frame[frame["Electric Range"].notna()].copy()
-    floor, ceiling = cleaning.range_bounds(known)
-
-    unbounded = floor.isna()
-    below = known["Electric Range"] < floor
-    above = known["Electric Range"] > ceiling
-    known["Plausibility"] = np.select(
-        [unbounded, below, above],
-        [UNBOUNDED_TYPE, BELOW_FLOOR, ABOVE_CEILING],
-        default="",
-    )
-    flagged = known[unbounded | below | above]
-    return flagged.sort_values(["Electric Vehicle Type", "Electric Range"])
 
 
 def top_makes(frame: pd.DataFrame, count: int = 10) -> pd.DataFrame:
@@ -78,7 +40,7 @@ def registrations_by_year(frame: pd.DataFrame) -> pd.DataFrame:
     """Return how many surviving vehicles carry each model year.
 
     The model-year profile of the fleet as it stands, not a sales series:
-    there is no registration date in the export, and 2026 is three weeks long.
+    there is no registration date in the export, and 2026 is incomplete.
     """
     years = frame["Model Year"].value_counts().sort_index().reset_index()
     years.columns = ["Model Year", "Registrations"]
@@ -88,8 +50,8 @@ def registrations_by_year(frame: pd.DataFrame) -> pd.DataFrame:
 def top_cities(frame: pd.DataFrame, count: int = 15) -> pd.DataFrame:
     """Return the `count` cities with the most vehicles, ascending.
 
-    A volume ranking, which tracks population rather than adoption: a claim
-    that one city adopts faster than another needs a per-capita denominator.
+    A volume ranking, which says nothing about adoption: a claim that one
+    city adopts faster than another needs a per-capita denominator.
     """
     cities = frame["City"].value_counts().head(count).reset_index()
     cities.columns = ["City", "Registrations"]
@@ -140,8 +102,8 @@ def concentration_by_year(
 
     The fleet-wide share table says Tesla holds 40.7% and stops there. Split
     by model year, the same counts say something the accumulated figure
-    cannot: concentration peaked in 2021 and has fallen every year since,
-    while the number of makes on sale nearly doubled.
+    cannot: the leading make's share has fallen every year since 2020, while
+    the number of makes on sale nearly doubled.
     """
     rows = []
     for year, group in frame.groupby("Model Year"):
@@ -161,13 +123,14 @@ def concentration_by_year(
 
 
 def registrations_by_location(frame: pd.DataFrame) -> pd.DataFrame:
-    """Return one row per geocoded point, with how many cars sit on it.
+    """Return one row per city and geocoded point, with its car count.
 
     The DOL geocodes a registration to the centroid of its postal area, so
-    270 thousand vehicles collapse onto 825 points. Aggregating to those
-    points is not a simplification imposed here — it is the granularity the
-    source actually has, and drawing one dot per car would invent precision
-    the file never had. The 78 rows with no location at all are dropped.
+    270 thousand vehicles collapse onto 575 points, or 825 rows once a point
+    shared by two cities is split between them. Aggregating to those points is
+    not a simplification imposed here — it is the granularity the source
+    actually has, and drawing one dot per car would invent precision the file
+    never had. The 78 rows with no location at all are dropped.
     """
     located = frame.dropna(subset=["Longitude", "Latitude"])
     points = located.groupby(["City", "Longitude", "Latitude"]).size()
@@ -182,10 +145,10 @@ def make_share_by_era(
     """Return each top make's share of the whole fleet and of recent years.
 
     Figure 1 on its own ranks a decade of accumulation, which is why
-    Chevrolet and Nissan sit second and third on it: the Bolt and the Leaf
-    sold in volume years ago. Setting the fleet-wide share beside the share
-    of the newest model years turns the same counts into a statement about
-    where the market is going rather than where it has been.
+    Chevrolet and Nissan sit second and third on it, on the Bolt, the Volt and
+    the Leaf of earlier model years. Setting the fleet-wide share beside the
+    share of the newest model years turns the same counts into a statement
+    about where the market is going rather than where it has been.
     """
     top = frame["Make"].value_counts().head(count).index
     recent = frame[frame["Model Year"] >= recent_from]
@@ -234,7 +197,7 @@ def range_by_model_year(frame: pd.DataFrame) -> pd.DataFrame:
     researched, and it is the column that decides whether the median beside
     it means anything. It has to travel with the figure rather than sit in a
     footnote: for BEVs it falls off a cliff after model year 2020 — 4.2% in
-    2021 and zero in most years after — while for PHEVs it stays at 100%
+    2021 and zero in most years after — while for PHEVs it stays above 99%
     throughout. A median drawn from 0.3% of a year is not a measurement of
     that year.
     """
@@ -259,16 +222,15 @@ def models_by_period(
     """Return median range and volume per model, where the two are comparable.
 
     The median rather than the mean, and for the same reason figure 7 uses
-    one: a model that runs across five model years carries a different rating
-    in each, so the average of them describes no version of the car. The Leaf
-    spans 73 to 151 miles inside the 2015-2019 window alone.
+    one: a model that runs across several model years carries a different
+    rating in each, so the average of them describes no version of the car.
+    The Leaf spans 84 to 215 miles inside the 2015-2020 window alone.
 
-    Both numbers are drawn from the same rows. The count used to come from
-    `Model Year`, which counts every row in the group, while the average
-    skipped the `NaN`s — so a model's height came from the rows the DOL had
-    researched and its width from all of them. `Coverage` now travels with
-    every row, and a model the DOL has barely researched is left out rather
-    than drawn as though it were measured.
+    The median skips the `NaN`s and the count does not, so the two describe
+    the same cars only as far as the DOL researched the model. `Coverage`
+    travels with every row to say how far that is, and a model researched for
+    less than `min_coverage` of its cars is left out rather than drawn as
+    though it were measured.
     """
     period = frame[
         (frame["Model Year"] >= first_year)
@@ -292,10 +254,14 @@ def models_by_period(
 
 def models_by_periods(
     frame: pd.DataFrame,
-    periods: tuple[tuple[int, int], ...] = ((2015, 2019), (2020, 2026)),
+    periods: tuple[tuple[int, int], ...] = ((2015, 2020), (2021, 2026)),
     min_coverage: float = 0.5,
 ) -> pd.DataFrame:
     """Stack several periods into one frame, labelled for faceting.
+
+    The default split falls where the DOL stopped researching battery-electric
+    range. Pooling model year 2020 with the years after it drops most of its
+    battery-electric models below `min_coverage`, although it was researched.
 
     Drawn as one figure with a panel each rather than two figures, so that
     what the later panel is missing is visible against the earlier one

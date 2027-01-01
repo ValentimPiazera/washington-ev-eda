@@ -11,29 +11,6 @@ def ranges(types, miles):
     )
 
 
-def test_a_range_inside_the_bounds_of_its_type_is_not_flagged():
-    fine = ranges(["BEV", "PHEV"], [215.0, 32.0])
-    assert utils.implausible_range(fine).empty
-
-
-def test_a_type_with_no_bounds_is_flagged_rather_than_skipped():
-    flagged = utils.implausible_range(ranges(["FCEV", np.nan], [9999.0, 3.0]))
-    assert len(flagged) == 2
-    assert set(flagged["Plausibility"]) == {utils.UNBOUNDED_TYPE}
-
-
-def test_each_flagged_row_names_the_rule_it_broke():
-    flagged = utils.implausible_range(ranges(["BEV", "PHEV"], [10.0, 500.0]))
-    assert list(flagged["Plausibility"]) == [
-        utils.BELOW_FLOOR,
-        utils.ABOVE_CEILING,
-    ]
-
-
-def test_a_missing_range_is_nothing_to_complain_about():
-    assert utils.implausible_range(ranges(["BEV"], [np.nan])).empty
-
-
 def models(rows):
     return pd.DataFrame(
         rows,
@@ -92,7 +69,7 @@ def test_a_model_the_dol_barely_researched_is_left_out():
     assert list(plotted["Model"]) == ["JEEP WRANGLER"]
 
 
-def test_the_volume_of_a_plotted_model_counts_only_measured_rows_too():
+def test_a_fully_researched_model_has_full_coverage_and_its_whole_volume():
     frame = models(
         [
             ["JEEP", "WRANGLER", "PHEV", 2023, 21.0],
@@ -125,8 +102,18 @@ def test_each_period_is_labelled_for_its_own_panel():
         ]
     )
     stacked = utils.models_by_periods(frame)
-    assert list(stacked["Period"]) == ["2015–2019", "2020–2026"]
+    assert list(stacked["Period"]) == ["2015–2020", "2021–2026"]
     assert list(stacked["Model"]) == ["NISSAN LEAF", "JEEP WRANGLER"]
+
+
+def test_the_last_researched_year_is_not_pooled_with_the_blank_ones():
+    frame = models(
+        [["TESLA", "MODEL Y", "BEV", 2020, 291.0]]
+        + [["TESLA", "MODEL Y", "BEV", 2023, np.nan]] * 3
+    )
+    stacked = utils.models_by_periods(frame)
+    assert list(stacked["Period"]) == ["2015–2020"]
+    assert list(stacked["Registrations"]) == [1]
 
 
 def fleet(rows):
