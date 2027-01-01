@@ -79,11 +79,16 @@ def test_the_no_known_provider_placeholder_becomes_nan():
     assert cleaned["Electric Utility"].isna().all()
 
 
-def test_a_range_outside_the_bounds_of_its_own_type_is_blanked():
+def test_a_range_below_the_floor_of_its_own_type_is_blanked():
     cleaned = cleaning.blank_unusable_range(
-        ranges(["PHEV", "BEV", "BEV", "PHEV"], [1.0, 0.0, 29.0, 500.0])
+        ranges(["PHEV", "BEV", "BEV"], [1.0, 0.0, 29.0])
     )
     assert cleaned["Electric Range"].isna().all()
+
+
+def test_a_long_but_published_range_survives():
+    cleaned = cleaning.blank_unusable_range(ranges(["BEV"], [516.0]))
+    assert list(cleaned["Electric Range"]) == [516.0]
 
 
 def test_a_low_but_published_plug_in_range_survives():

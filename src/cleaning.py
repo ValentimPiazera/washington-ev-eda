@@ -42,19 +42,22 @@ VEHICLE_TYPE_MAPPING = {
     "Plug-in Hybrid Electric Vehicle (PHEV)": "PHEV",
 }
 
-# What a published `Electric Range` can be, per vehicle type, as (floor,
-# ceiling) in miles. The BEV floor is what a car cannot go under and still be
-# battery-electric; the PHEV floor sits just under the smallest figure the DOL
-# actually publishes here — 6 miles, for the 2012-2015 Prius Plug-in and the
-# Revuelto. This is the project's single definition of a possible range:
-# `blank_unusable_range` cleans by it and `check_export` audits by it, so the
-# two cannot drift apart.
+# The least a published `Electric Range` can be, per vehicle type, in miles.
+# The BEV floor is what a car cannot go under and still be battery-electric;
+# the PHEV floor sits just under the smallest figure the DOL actually publishes
+# here — 6 miles, for the 2012-2015 Prius Plug-in and the Revuelto. This is the
+# project's single definition of a possible range: `blank_unusable_range`
+# cleans by it and `check_export` audits by it, so the two cannot drift apart.
 #
-# These numbers delete data. Widen them and an implausible figure survives
-# into the averages; tighten them and genuine ratings are destroyed silently —
-# a PHEV floor of 40 would erase every Prius Plug-in in the file. Both edges
-# are pinned by tests.
-PLAUSIBLE_RANGE = {"BEV": (30.0, 400.0), "PHEV": (5.0, 160.0)}
+# These numbers delete data. Lower them and an implausible figure survives
+# into the averages; raise them and genuine ratings are destroyed silently —
+# a PHEV floor of 40 would erase every Prius Plug-in in the file. Both are
+# pinned by tests.
+#
+# There is no ceiling on purpose. Nothing in the export is too high, and a
+# ceiling goes stale: the Lucid Air is already rated above 500 miles, a true
+# figure that one set at 400 would delete the day the DOL researches it.
+RANGE_FLOOR = {"BEV": 30.0, "PHEV": 5.0}
 
 # One city, two spellings, straight from the source. Collapsed onto the form
 # the DOL itself uses most often, except where the only difference is the
@@ -110,27 +113,25 @@ def keep_washington(frame: pd.DataFrame) -> pd.DataFrame:
     return frame[frame["State"] == "WA"].copy()
 
 
-def range_bounds(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
-    """Return the floor and ceiling each row's own vehicle type allows.
+def range_floor(frame: pd.DataFrame) -> pd.Series:
+    """Return the floor each row's own vehicle type sets on its range.
 
     `replace` rather than `map` on the type, so callers get the same answer
     either side of `abbreviate_vehicle_type`: it shortens the source's
     sentences and leaves an already-shortened `BEV` or `PHEV` alone. A type
-    with no entry in `PLAUSIBLE_RANGE` yields `NaN` bounds, which compare
-    false against everything — `check_export` is what refuses those rows
-    rather than letting them pass unexamined.
+    with no entry in `RANGE_FLOOR` yields a `NaN` floor, which compares false
+    against everything — `check_export` is what refuses those rows rather
+    than letting them pass unexamined.
     """
     types = frame["Electric Vehicle Type"].replace(VEHICLE_TYPE_MAPPING)
-    floor = types.map({t: low for t, (low, _) in PLAUSIBLE_RANGE.items()})
-    ceiling = types.map({t: high for t, (_, high) in PLAUSIBLE_RANGE.items()})
-    return floor, ceiling
+    return types.map(RANGE_FLOOR)
 
 
 def blank_unusable_range(frame: pd.DataFrame) -> pd.DataFrame:
     """Blank every `Electric Range` that cannot describe the row it sits on.
 
-    One rule, read off `PLAUSIBLE_RANGE`: a figure outside what the row's own
-    vehicle type can reach is not a measurement of that vehicle, so it becomes
+    One rule, read off `RANGE_FLOOR`: a figure below what the row's own
+    vehicle type can have is not a measurement of that vehicle, so it becomes
     `NaN` rather than an average-dragging number. On this export it catches
     three things — the DOL's 0 for a battery it has not researched, the 1 that
     32 model year 2025 Mercedes-Benz plug-ins carry in a file with nothing at
@@ -144,9 +145,7 @@ def blank_unusable_range(frame: pd.DataFrame) -> pd.DataFrame:
     all sit above their type's floor.
     """
     frame = frame.copy()
-    ranges = frame["Electric Range"]
-    floor, ceiling = range_bounds(frame)
-    unusable = (ranges < floor) | (ranges > ceiling)
+    unusable = frame["Electric Range"] < range_floor(frame)
     frame.loc[unusable, "Electric Range"] = np.nan
     return frame
 
@@ -176,8 +175,8 @@ def abbreviate_vehicle_type(frame: pd.DataFrame) -> pd.DataFrame:
 
     `replace` rather than `map`, so a category the DOL adds later survives
     under its own name instead of becoming `NaN`. Losing it silently would be
-    the worst of both worlds: the row keeps a range that no bounds were ever
-    applied to, since `range_bounds` has nothing to look up for it, and every
+    the worst of both worlds: the row keeps a range that no floor was ever
+    applied to, since `range_floor` has nothing to look up for it, and every
     figure that splits on type drops it without saying so. `check_export`
     refuses any type outside the mapping, so the unknown category stops the
     pipeline rather than travelling through it.
@@ -295,13 +294,12 @@ def check_export(frame: pd.DataFrame) -> pd.Series:
     ranges impossible for their own type, a CAFV ruling left behind by the
     range it was read off, and one city arriving under two spellings.
 
-    The vehicle type line is the one that guards the others. Every bound in
-    `PLAUSIBLE_RANGE` is looked up by type, so a type the project has never
+    The vehicle type line is the one that guards the others. Every floor in
+    `RANGE_FLOOR` is looked up by type, so a type the project has never
     heard of is a row whose range nothing validated — the check has to fail on
     the category itself rather than wait for a consequence.
     """
     ranges = frame["Electric Range"]
-    floor, ceiling = range_bounds(frame)
     spellings = frame["City"].dropna().unique()
     keys = pd.Series(
         [name.upper().replace(" ", "").replace("-", "") for name in spellings]
@@ -310,8 +308,8 @@ def check_export(frame: pd.DataFrame) -> pd.Series:
         {
             "rows": len(frame),
             "columns": frame.shape[1],
-            "ranges outside their type's bounds": int(
-                ((ranges < floor) | (ranges > ceiling)).sum()
+            "ranges below their type's floor": int(
+                (ranges < range_floor(frame)).sum()
             ),
             "statuses left without a range": int(
                 (frame["CAFV Status"].notna() & ranges.isna()).sum()
