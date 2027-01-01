@@ -1,6 +1,6 @@
 # Everything listed here is either regenerable, machine-local, or private.
 # Nothing the project needs to run or read as a portfolio piece belongs here:
-# src/, tests/, notebooks/, data/raw/, data/processed/ and reports/figures/
+# src/, tests/, notebooks/, data/raw/, data/processed/ and images/
 # stay tracked on purpose.
 
 # --- Python ---

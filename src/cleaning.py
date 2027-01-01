@@ -62,8 +62,7 @@ RANGE_FLOOR = {"BEV": 30.0, "PHEV": 5.0}
 # One city, two spellings, straight from the source. Collapsed onto the form
 # the DOL itself uses most often, except where the only difference is the
 # capitalisation of a proper noun, where the correct capitalisation wins.
-# None of the three reaches figure 5 — the largest, Sedro-Woolley, ranks about
-# 103rd once joined — but they inflate the count of distinct cities by three.
+# Left alone, they inflate the count of distinct cities by three.
 CITY_SPELLINGS = {
     "Sedro Woolley": "Sedro-Woolley",
     "Silver Lake": "Silverlake",
@@ -187,9 +186,7 @@ def add_vehicle_age(frame: pd.DataFrame) -> pd.DataFrame:
     readability, never as a second variable.
     """
     frame = frame.copy()
-    frame["Vehicle Age"] = (SNAPSHOT_YEAR - frame["Model Year"]).astype(
-        np.int64
-    )
+    frame["Vehicle Age"] = SNAPSHOT_YEAR - frame["Model Year"]
     return frame
 
 
@@ -224,9 +221,8 @@ def standardise_city(frame: pd.DataFrame) -> pd.DataFrame:
     """Collapse the three cities the source spells two ways.
 
     Sedro-Woolley is 300 rows against 80, Silverlake 32 against 1 and
-    McCleary 67 against 2, so each was being counted as two places. The
-    counts are too small to move figure 5, but they made the fleet look like
-    it covered 494 cities when it covers 491.
+    McCleary 67 against 2, so each was being counted as two places, and the
+    fleet looked like it covered 494 cities when it covers 491.
     """
     frame = frame.copy()
     frame["City"] = frame["City"].replace(CITY_SPELLINGS)
@@ -237,7 +233,7 @@ def parse_vehicle_location(frame: pd.DataFrame) -> pd.DataFrame:
     """Turn `Vehicle Location` into `Longitude` and `Latitude` columns.
 
     The DOL geocodes each registration to the centroid of its postal area
-    rather than to an address: 270 thousand vehicles share 576 distinct
+    rather than to an address: 270 thousand vehicles share 575 distinct
     points. That is what makes mapping them honest — the coordinates were
     never a claim about individual houses — and it is also why the map
     aggregates rather than plots one dot per car.
