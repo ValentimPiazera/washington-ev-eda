@@ -11,29 +11,6 @@ def ranges(types, miles):
     )
 
 
-def test_a_range_inside_the_bounds_of_its_type_is_not_flagged():
-    fine = ranges(["BEV", "PHEV"], [215.0, 32.0])
-    assert utils.implausible_range(fine).empty
-
-
-def test_a_type_with_no_bounds_is_flagged_rather_than_skipped():
-    flagged = utils.implausible_range(ranges(["FCEV", np.nan], [9999.0, 3.0]))
-    assert len(flagged) == 2
-    assert set(flagged["Plausibility"]) == {utils.UNBOUNDED_TYPE}
-
-
-def test_each_flagged_row_names_the_rule_it_broke():
-    flagged = utils.implausible_range(ranges(["BEV", "PHEV"], [10.0, 500.0]))
-    assert list(flagged["Plausibility"]) == [
-        utils.BELOW_FLOOR,
-        utils.ABOVE_CEILING,
-    ]
-
-
-def test_a_missing_range_is_nothing_to_complain_about():
-    assert utils.implausible_range(ranges(["BEV"], [np.nan])).empty
-
-
 def models(rows):
     return pd.DataFrame(
         rows,

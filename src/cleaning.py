@@ -47,13 +47,13 @@ VEHICLE_TYPE_MAPPING = {
 # battery-electric; the PHEV floor sits just under the smallest figure the DOL
 # actually publishes here — 6 miles, for the 2012-2015 Prius Plug-in and the
 # Revuelto. This is the project's single definition of a possible range:
-# `blank_unusable_range` cleans by it and `utils.implausible_range` audits by
-# it, so the two cannot drift apart.
+# `blank_unusable_range` cleans by it and `check_export` audits by it, so the
+# two cannot drift apart.
 #
 # These numbers delete data. Widen them and an implausible figure survives
 # into the averages; tighten them and genuine ratings are destroyed silently —
 # a PHEV floor of 40 would erase every Prius Plug-in in the file. Both edges
-# are pinned by tests, and `check_export` re-checks the finished export.
+# are pinned by tests.
 PLAUSIBLE_RANGE = {"BEV": (30.0, 400.0), "PHEV": (5.0, 160.0)}
 
 # One city, two spellings, straight from the source. Collapsed onto the form
@@ -117,8 +117,8 @@ def range_bounds(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     either side of `abbreviate_vehicle_type`: it shortens the source's
     sentences and leaves an already-shortened `BEV` or `PHEV` alone. A type
     with no entry in `PLAUSIBLE_RANGE` yields `NaN` bounds, which compare
-    false against everything — `utils.implausible_range` is what reports
-    those rows rather than letting them pass unexamined.
+    false against everything — `check_export` is what refuses those rows
+    rather than letting them pass unexamined.
     """
     types = frame["Electric Vehicle Type"].replace(VEHICLE_TYPE_MAPPING)
     floor = types.map({t: low for t, (low, _) in PLAUSIBLE_RANGE.items()})
@@ -137,7 +137,7 @@ def blank_unusable_range(frame: pd.DataFrame) -> pd.DataFrame:
     all between 2 and 5 miles, and 8 rows badged BEV holding 29 miles, which is
     the published figure for the *plug-in* Hyundai IONIQ. In that last case the
     row's type and its range disagree; blanking says which of the two this
-    project trusts, and `utils.implausible_range` then audits the result.
+    project trusts, and `check_export` then audits the result.
 
     Genuine low figures survive: 6 miles for the 2012-2015 Prius Plug-in and
     the Revuelto, 8 and 9 for the Mercedes C350e, are all real EPA ratings and
