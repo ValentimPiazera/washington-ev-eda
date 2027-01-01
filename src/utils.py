@@ -16,8 +16,9 @@ IQR_MULTIPLIER = 1.5
 def outliers_quartile(frame: pd.DataFrame, column: str) -> pd.DataFrame:
     """Return the rows falling outside the IQR fence of `column`.
 
-    Run on a column that is mostly `NaN` this returns an empty frame rather
-    than an answer — `Electric Range` is 63% missing, so it has to be split by
+    Run on a column that pools two populations this returns an empty frame
+    rather than an answer — the fence drawn across BEVs and PHEVs together is
+    wider than `Electric Range` itself, so the column has to be split by
     vehicle type before the result means anything.
     """
     first_quartile = frame[column].quantile(0.25)
@@ -39,7 +40,7 @@ def registrations_by_year(frame: pd.DataFrame) -> pd.DataFrame:
     """Return how many surviving vehicles carry each model year.
 
     The model-year profile of the fleet as it stands, not a sales series:
-    there is no registration date in the export, and 2026 is three weeks long.
+    there is no registration date in the export, and 2026 is incomplete.
     """
     years = frame["Model Year"].value_counts().sort_index().reset_index()
     years.columns = ["Model Year", "Registrations"]
@@ -101,8 +102,8 @@ def concentration_by_year(
 
     The fleet-wide share table says Tesla holds 40.7% and stops there. Split
     by model year, the same counts say something the accumulated figure
-    cannot: concentration peaked in 2021 and has fallen every year since,
-    while the number of makes on sale nearly doubled.
+    cannot: the leading make's share has fallen every year since 2020, while
+    the number of makes on sale nearly doubled.
     """
     rows = []
     for year, group in frame.groupby("Model Year"):

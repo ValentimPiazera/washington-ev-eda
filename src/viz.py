@@ -17,10 +17,10 @@ from plotly.subplots import make_subplots
 
 from src import cleaning
 
-# The last model year the export covers in full. A count for the snapshot
-# year is still a true count, which is why figure 4 draws 2026 and annotates
-# it; a *share* of it is not, because three weeks of registrations are not a
-# random sample of a model year. The two figures that draw shares stop here.
+# The last model year drawn as a share. A count for the snapshot year is still
+# a true count, which is why figure 4 draws 2026 and annotates it; a *share* of
+# it is not, because the first cars registered are not a random sample of a
+# model year. The two figures that draw shares stop here.
 LAST_COMPLETE_YEAR = cleaning.SNAPSHOT_YEAR - 1
 
 # The project's default qualitative palette. Only figure 1 still needs a
@@ -80,10 +80,10 @@ def type_mix_bars(
 ) -> go.Figure:
     """Figure 3: how each model year splits between BEV and PHEV.
 
-    Stops at the last complete model year. A share taken from three weeks of
-    the snapshot year is not a smaller measurement of that year, it is a
-    biased one — model year 2026 reads 93.9% BEV against 78.3% for 2025, and
-    that gap is the calendar rather than the market.
+    Stops at the last complete model year. A share taken from the unfinished
+    snapshot year is not a smaller measurement of that year, it is a biased
+    one — model year 2026 reads 93.9% BEV against 78.3% for 2025, and 75% of
+    its cars so far are Teslas.
     """
     drawn = frame[frame["Model Year"] <= through_year]
     fig = px.bar(
@@ -112,8 +112,8 @@ def concentration_lines(
     Two shares on the left axis against the count of makes on the right. Also
     stops at the last complete model year, and for a sharper reason than
     figure 3: model year 2026 reads 75.2% for the leader against 26.4% for
-    2025, which would draw a spike reversing the whole trend out of three
-    weeks of registrations.
+    2025, which would draw a spike reversing the whole trend out of an
+    unfinished year.
     """
     drawn = frame[frame["Model Year"] <= through_year]
     fig = make_subplots(specs=[[{"secondary_y": True}]])
@@ -166,7 +166,7 @@ def model_year_area(frame: pd.DataFrame) -> go.Figure:
     """Figure 4: how the surviving fleet is spread across model years.
 
     The last point is annotated because it is not comparable to the others:
-    the export was taken three weeks into its model year, so the fall at the
+    the export was taken before its model year was over, so the fall at the
     right-hand edge is the snapshot date and not the market.
     """
     fig = px.area(
@@ -181,7 +181,7 @@ def model_year_area(frame: pd.DataFrame) -> go.Figure:
     fig.add_annotation(
         x=last["Model Year"],
         y=last["Registrations"],
-        text=f"{int(last['Model Year'])} is three weeks long —<br>"
+        text=f"{int(last['Model Year'])} is incomplete —<br>"
         "the file was exported on 22 January",
         showarrow=True,
         arrowhead=2,

@@ -42,7 +42,7 @@ Both are written to run from the repository root, not from `notebooks/`. Locally
 - Which cities hold the most electric vehicles?
 - What is each manufacturer's real slice of the market, as a percentage?
 
-The file is a stock snapshot of what was registered on 2026-01-22, and it carries no registration date. Every answer below therefore describes the model year of the surviving fleet rather than sales: the early years are eroded by whatever has been scrapped, exported or sold on since, and model year 2026 is three weeks long. City and county counts follow population, not adoption.
+The file is a stock snapshot of what was registered on 2026-01-22, and it carries no registration date. Every answer below therefore describes the model year of the surviving fleet rather than sales: the early years are eroded by whatever has been scrapped, exported or sold on since, and model year 2026 was still incomplete on that date. City and county counts follow population, not adoption.
 
 ---
 
@@ -104,7 +104,7 @@ Figure 7 answers the question directly and shows what the file cannot answer: th
 
 ![Figure 9: concentration by model year](images/figure_9.png)
 
-The table of every make's share of the fleet stays, and figure 9 is what stops it being read as the present tense: concentration peaked at model year 2020 and has fallen every year since, while the number of makes on sale nearly doubled. I removed the treemap that used to sit here, because it repeated figure 1's top ten in the same order, and rounding each share to one decimal gave twelve real makes an area of zero.
+The table of every make's share of the fleet stays, and figure 9 is what stops it being read as the present tense: the leading make's share reached 56.3% in model year 2020, its highest since 2011, and has fallen every year since, while the number of makes on sale nearly doubled. I removed the treemap that used to sit here, because it repeated figure 1's top ten in the same order, and rounding each share to one decimal gave twelve real makes an area of zero.
 
 ---
 
