@@ -8,7 +8,7 @@ This project cleans, transforms, plots and explores the data on electric vehicle
 
 The data is published by the Washington State Department of Licensing (DOL) and is available on the Washington State open data portal: [data.wa.gov](https://data.wa.gov).
 
-The file used is `Electric_Vehicle_Population_Data_20260122.csv`, holding 271,113 records of electric vehicles registered in the state. It is a frozen snapshot taken on 2026-01-22. The live file is updated continuously, so refreshing it would silently change every count below.
+The file used is `Electric_Vehicle_Population_Data_20260122.csv`, holding 271,113 records of electric vehicles registered in the state. It is a frozen snapshot taken on 2026-01-22. The live file keeps being updated, so refreshing it would silently change every count below.
 
 ---
 
@@ -42,7 +42,7 @@ Both are written to run from the repository root, not from `notebooks/`. Locally
 - Which cities hold the most electric vehicles?
 - What is each manufacturer's real slice of the market, as a percentage?
 
-The file is a stock snapshot of what was registered on 2026-01-22, and it carries no registration date. Every answer below therefore describes the model year of the surviving fleet rather than sales: the early years are eroded by whatever has been scrapped, exported or sold on since, and model year 2026 was still incomplete on that date. City and county counts follow population, not adoption.
+The file is a stock snapshot of what was registered on 2026-01-22, and it carries no registration date. Every answer below therefore describes the model year of the surviving fleet rather than sales: the early years are eroded by whatever has been scrapped, exported or sold on since, and model year 2026 was still incomplete on that date. City and county counts measure volume, not adoption: the file carries no population to divide them by.
 
 ---
 
@@ -70,7 +70,7 @@ The file is a stock snapshot of what was registered on 2026-01-22, and it carrie
 | Fig. 2 | Horizontal bars | Top 10 individual models, coloured by vehicle type |
 | Fig. 3 | Stacked bars | BEV and PHEV share of each model year |
 | Fig. 4 | Area | Model year profile of the fleet |
-| Fig. 5 | Map | Where the fleet is registered, one bubble per geocoded point, sized by registrations |
+| Fig. 5 | Map | Where the fleet is registered, one bubble per city and geocoded point, sized by registrations |
 
 ![Figure 1: top 10 makes, whole fleet against recent model years](images/figure_1.png)
 ![Figure 2: top 10 models in the fleet](images/figure_2.png)
@@ -92,9 +92,9 @@ CAFV eligibility is not charted. The rule `Electric Range >= 30` explains 100% o
 ![Figure 7: median range by model year, where the DOL researched it](images/figure_7.png)
 ![Figure 8: median range against volume registered, by model](images/figure_8.png)
 
-Figure 6 comes first because the column holds two populations rather than one: plug-ins sit below 50 miles with a median of 32, battery-electric cars start at 56 and peak between 200 and 225 with a median of 215. It is also why the quartile test in the cleaning notebook found nothing. Pooled across both types, the fence runs from -248 to 493 miles, wider than the data itself.
+Figure 6 comes first because the column holds two populations rather than one: 92% of plug-ins sit at 50 miles or less, with a median of 32, while battery-electric cars start at 56 and peak between 200 and 225 with a median of 215. It is also why the quartile test in the cleaning notebook found nothing. Pooled across both types, the fence runs from -248 to 493 miles, wider than the data itself.
 
-Figure 7 answers the question directly and shows what the file cannot answer: the BEV line stops at model year 2020, because from 2021 on the DOL researched the range of 4% of them and never more than 0.3% after that, while plug-in coverage stays at or near 100% throughout. Figure 8 then sets registrations against the median range per model, with a panel per period. Only models with researched coverage appear, so that both axes of a point describe the same vehicles, which is why the 2020–2026 panel holds 17% of that window's registrations and, of its 61 models, 59 plug-in hybrids against 2 battery-electric cars.
+Figure 7 answers the question directly and shows what the file cannot answer: the BEV line stops at model year 2020, because the DOL researched 4% of the BEVs of model year 2021 and never more than 0.3% of any later year, while plug-in coverage stays at or near 100% throughout. Figure 8 then sets registrations against the median range per model, with a panel per period. Only models with at least half of their cars researched appear, so that the median stands for the volume beside it, which is why the 2020–2026 panel holds 17% of that window's registrations and, of its 61 models, 59 plug-in hybrids against 2 battery-electric cars.
 
 ### Part IV — Market Share
 
@@ -114,12 +114,12 @@ Below are the columns of the original dataset. The ~~struck through~~ ones were 
 
 | Original Column | Status | Description |
 | --- | --- | --- |
-| ~~VIN (1-10)~~ | Removed | The vehicle's chassis number |
+| ~~VIN (1-10)~~ | Removed | The first ten characters of the vehicle's chassis number |
 | **County** | Kept | County the vehicle is registered in |
 | **City** | Kept | City the vehicle is registered in |
-| ~~State~~ | Removed | State (all of them Washington) |
+| ~~State~~ | Removed | State of registration (all Washington once the other rows are out) |
 | ~~Postal Code~~ | Removed | Postal code |
-| **Model Year** | Kept | Year the vehicle was built |
+| **Model Year** | Kept | Model year the manufacturer assigned, which can run ahead of the calendar year |
 | **Make** | Kept | Manufacturer |
 | **Model** | Kept | Model of the vehicle |
 | **Electric Vehicle Type** | Kept | Type: BEV (fully electric) or PHEV (plug-in hybrid) |
@@ -154,7 +154,7 @@ The static images above are exported from the notebook itself, by its last cell,
 
 ## A Note on the Dataset
 
-The raw export is committed to the repository, in `data/raw/`. New data is added to the live file continuously, so re-downloading it would change the counts throughout the analysis; the version frozen on the day it was downloaded is the one analysed here.
+The raw export is committed to the repository, in `data/raw/`. The live file keeps being updated, so re-downloading it would change the counts throughout the analysis; the version frozen on the day it was downloaded is the one analysed here.
 
 ---
 

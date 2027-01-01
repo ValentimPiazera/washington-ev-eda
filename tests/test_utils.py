@@ -69,7 +69,7 @@ def test_a_model_the_dol_barely_researched_is_left_out():
     assert list(plotted["Model"]) == ["JEEP WRANGLER"]
 
 
-def test_the_volume_of_a_plotted_model_counts_only_measured_rows_too():
+def test_a_fully_researched_model_has_full_coverage_and_its_whole_volume():
     frame = models(
         [
             ["JEEP", "WRANGLER", "PHEV", 2023, 21.0],

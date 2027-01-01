@@ -132,8 +132,8 @@ def blank_unusable_range(frame: pd.DataFrame) -> pd.DataFrame:
     project trusts, and `check_export` then audits the result.
 
     Genuine low figures survive: 6 miles for the 2012-2015 Prius Plug-in and
-    the Revuelto, 8 and 9 for the Mercedes C350e, are all real EPA ratings and
-    all sit above their type's floor.
+    the Revuelto, 8 and 9 for the early Mercedes C, GLC and GLE plug-ins, are
+    all real ratings and all sit above their type's floor.
     """
     frame = frame.copy()
     unusable = frame["Electric Range"] < range_floor(frame)
@@ -276,9 +276,9 @@ def clean(frame: pd.DataFrame) -> pd.DataFrame:
 def check_export(frame: pd.DataFrame) -> pd.Series:
     """Assert what the cleaned export promises, and report the counts.
 
-    A sanity check that only prints is not a check, so this one raises. Each
-    line corresponds to a defect this project actually shipped at some point:
-    ranges impossible for their own type, a CAFV ruling left behind by the
+    A sanity check that only prints is not a check, so this one raises. Three
+    of the lines correspond to defects this project actually shipped: ranges
+    impossible for their own type, a CAFV ruling left behind by the
     range it was read off, and one city arriving under two spellings.
 
     The vehicle type line is the one that guards the others. Every floor in

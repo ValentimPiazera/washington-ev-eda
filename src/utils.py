@@ -50,8 +50,8 @@ def registrations_by_year(frame: pd.DataFrame) -> pd.DataFrame:
 def top_cities(frame: pd.DataFrame, count: int = 15) -> pd.DataFrame:
     """Return the `count` cities with the most vehicles, ascending.
 
-    A volume ranking, which tracks population rather than adoption: a claim
-    that one city adopts faster than another needs a per-capita denominator.
+    A volume ranking, which says nothing about adoption: a claim that one
+    city adopts faster than another needs a per-capita denominator.
     """
     cities = frame["City"].value_counts().head(count).reset_index()
     cities.columns = ["City", "Registrations"]
@@ -123,13 +123,14 @@ def concentration_by_year(
 
 
 def registrations_by_location(frame: pd.DataFrame) -> pd.DataFrame:
-    """Return one row per geocoded point, with how many cars sit on it.
+    """Return one row per city and geocoded point, with its car count.
 
     The DOL geocodes a registration to the centroid of its postal area, so
-    270 thousand vehicles collapse onto 825 points. Aggregating to those
-    points is not a simplification imposed here — it is the granularity the
-    source actually has, and drawing one dot per car would invent precision
-    the file never had. The 78 rows with no location at all are dropped.
+    270 thousand vehicles collapse onto 575 points, or 825 rows once a point
+    shared by two cities is split between them. Aggregating to those points is
+    not a simplification imposed here — it is the granularity the source
+    actually has, and drawing one dot per car would invent precision the file
+    never had. The 78 rows with no location at all are dropped.
     """
     located = frame.dropna(subset=["Longitude", "Latitude"])
     points = located.groupby(["City", "Longitude", "Latitude"]).size()
@@ -144,10 +145,10 @@ def make_share_by_era(
     """Return each top make's share of the whole fleet and of recent years.
 
     Figure 1 on its own ranks a decade of accumulation, which is why
-    Chevrolet and Nissan sit second and third on it: the Bolt and the Leaf
-    sold in volume years ago. Setting the fleet-wide share beside the share
-    of the newest model years turns the same counts into a statement about
-    where the market is going rather than where it has been.
+    Chevrolet and Nissan sit second and third on it, on the Bolt, the Volt and
+    the Leaf of earlier model years. Setting the fleet-wide share beside the
+    share of the newest model years turns the same counts into a statement
+    about where the market is going rather than where it has been.
     """
     top = frame["Make"].value_counts().head(count).index
     recent = frame[frame["Model Year"] >= recent_from]
@@ -196,7 +197,7 @@ def range_by_model_year(frame: pd.DataFrame) -> pd.DataFrame:
     researched, and it is the column that decides whether the median beside
     it means anything. It has to travel with the figure rather than sit in a
     footnote: for BEVs it falls off a cliff after model year 2020 — 4.2% in
-    2021 and zero in most years after — while for PHEVs it stays at 100%
+    2021 and zero in most years after — while for PHEVs it stays above 99%
     throughout. A median drawn from 0.3% of a year is not a measurement of
     that year.
     """
@@ -223,14 +224,13 @@ def models_by_period(
     The median rather than the mean, and for the same reason figure 7 uses
     one: a model that runs across five model years carries a different rating
     in each, so the average of them describes no version of the car. The Leaf
-    spans 73 to 151 miles inside the 2015-2019 window alone.
+    spans 84 to 151 miles inside the 2015-2019 window alone.
 
-    Both numbers are drawn from the same rows. The count used to come from
-    `Model Year`, which counts every row in the group, while the average
-    skipped the `NaN`s — so a model's height came from the rows the DOL had
-    researched and its width from all of them. `Coverage` now travels with
-    every row, and a model the DOL has barely researched is left out rather
-    than drawn as though it were measured.
+    The median skips the `NaN`s and the count does not, so the two describe
+    the same cars only as far as the DOL researched the model. `Coverage`
+    travels with every row to say how far that is, and a model researched for
+    less than `min_coverage` of its cars is left out rather than drawn as
+    though it were measured.
     """
     period = frame[
         (frame["Model Year"] >= first_year)

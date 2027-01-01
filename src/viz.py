@@ -198,8 +198,8 @@ def registration_map(frame: pd.DataFrame) -> go.Figure:
 
     Drawn on Plotly's own state outlines rather than map tiles. Plotly
     fetches those outlines from its CDN, so this is the one figure that needs
-    a network to be drawn or exported. One bubble per geocoded point, its
-    area proportional to the registrations sitting on it — which is the
+    a network to be drawn or exported. One bubble per city and geocoded point,
+    its area proportional to the registrations sitting on it — which is the
     granularity the DOL publishes, not a choice made here.
 
     Size carries the count and nothing else does. Colouring by the same
@@ -310,7 +310,7 @@ def range_by_year_lines(
             x=last["Model Year"],
             y=last["Median Electric Range"],
             text="the DOL stopped researching BEV range here —<br>"
-            "4% of model year 2021 and nothing after",
+            "4% of model year 2021 and almost nothing after",
             showarrow=True,
             arrowhead=2,
             ax=-40,
